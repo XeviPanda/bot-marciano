@@ -161,9 +161,32 @@ Si prefieres que salgan como los demás, en `telegram.py` deja `AVISO_MECENAS = 
 
 ### Cada cuánto mira
 
+**Cada 15 minutos, gracias a un despertador externo.** Desde el 3 de diciembre de 2026,
+una tarea en **cron-job.org** (cuenta de Xevi, tarea "Despertar al bot marciano") le
+pide a GitHub que lance el bot, igual que el botón *Run workflow*:
+
+| | |
+|---|---|
+| Dirección | `https://api.github.com/repos/XeviPanda/bot-marciano/actions/workflows/check.yml/dispatches` |
+| Método | `POST`, con el cuerpo `{"ref":"main"}` |
+| Encabezados | `Accept: application/vnd.github+json` · `Content-Type: application/json` · `X-GitHub-Api-Version: 2022-11-28` · `Authorization: Bearer <llave>` |
+| La llave | Un *fine-grained token* de GitHub, solo para este repositorio y solo con el permiso **Actions: Read and write** |
+| Respuesta buena | `204` |
+
+Si un día cron-job.org avisa de que ha desactivado la tarea por fallos, lo más
+probable es que **la llave haya caducado**: se crea otra igual en GitHub
+(Settings → Developer settings → Personal access tokens → Fine-grained tokens) y se
+pega en la tarea, en el encabezado `Authorization`, detrás de `Bearer `.
+
+**Y por qué hace falta.** La hora que le pides a GitHub no es la hora a la que se
+ejecuta: no te da una cita, te mete en una cola y te atiende cuando tiene hueco. De
+las doce pasadas diarias que pedimos hacía unas cinco en septiembre de 2026, unas
+tres en noviembre y **una** a principios de diciembre. El horario de GitHub sigue
+puesto, como reserva por si el despertador fallara.
+
+#### El horario de GitHub (la reserva)
+
 En `check.yml`: `- cron: '17 */2 * * *'`. Le pedimos una pasada **cada dos horas**.
-Otra cosa es las que hace: GitHub no garantiza los horarios, y de las doce diarias
-que pedimos hacía unas cinco en septiembre de 2026 y unas tres en noviembre.
 
 Esto empezó siendo un horario fino (a las 00:07, justo después de que salgan los
 episodios) y acabó siendo esto. La razón es que **la hora que le pides a GitHub no
